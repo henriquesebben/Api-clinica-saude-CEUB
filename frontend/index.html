@@ -88,17 +88,19 @@
     <!-- SEÇÃO 2: MEUS AGENDAMENTOS ──────────────────────── -->
     <div id="section-appointments" class="section">
       <div class="card">
-        <h2>🔍 Consultar por CPF</h2>
+        <h2>🔍 Consultar Agendamentos</h2>
         <div id="appt-alert"></div>
         <div style="display:flex;gap:.75rem;flex-wrap:wrap">
-          <input type="text" id="inp-search-cpf" placeholder="000.000.000-00" maxlength="14"
+          <input type="text" id="inp-search-cpf" placeholder="CPF: 000.000.000-00" maxlength="14"
+            style="flex:1;padding:.65rem 1rem;border:1.5px solid var(--border);border-radius:8px;font-size:.95rem" />
+          <input type="text" id="inp-search-patient" placeholder="ou nome do paciente"
             style="flex:1;padding:.65rem 1rem;border:1.5px solid var(--border);border-radius:8px;font-size:.95rem" />
           <button class="btn btn-primary" id="btn-search-cpf">Buscar</button>
         </div>
       </div>
 
       <div id="appointments-list">
-        <p class="empty">Digite seu CPF para ver seus agendamentos.</p>
+        <p class="empty">Digite o CPF ou o nome do paciente para ver os agendamentos.</p>
       </div>
     </div>
 

@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
-from typing import List
+from typing import List, Optional
 from datetime import date
+import re
 from database import get_db
 from models import Appointment, Availability, Professional
 from schemas import AppointmentCreate, AppointmentOut, AvailabilityOut
@@ -60,25 +61,29 @@ def create_appointment(payload: AppointmentCreate, db: Session = Depends(get_db)
     )
 
 
-# ── Consultar por CPF ──────────────────────────────────────
-@router.get("/by-cpf", response_model=List[AppointmentOut])
-def get_by_cpf(cpf: str = Query(..., description="CPF do paciente"), db: Session = Depends(get_db)):
-    """Consulta todos os agendamentos de um paciente pelo CPF."""
-    import re
-    digits = re.sub(r"\D", "", cpf)
-    formatted = f"{digits[:3]}.{digits[3:6]}.{digits[6:9]}-{digits[9:]}" if len(digits) == 11 else cpf
+# ── Consultar por CPF e/ou nome ─────────────────────────────
+@router.get("/search", response_model=List[AppointmentOut])
+def search_appointments(
+    cpf: Optional[str] = Query(None, description="CPF do paciente"),
+    name: Optional[str] = Query(None, description="Nome do paciente (busca parcial)"),
+    db: Session = Depends(get_db),
+):
+    """Consulta agendamentos por CPF e/ou nome do paciente."""
+    if not cpf and not name:
+        raise HTTPException(status_code=400, detail="Informe o CPF ou o nome do paciente")
 
-    appointments = (
-        db.query(Appointment)
-        .options(
-            joinedload(Appointment.professional).joinedload(Professional.specialty),
-            joinedload(Appointment.availability),
-        )
-        .filter(Appointment.cpf == formatted)
-        .order_by(Appointment.created_at.desc())
-        .all()
+    query = db.query(Appointment).options(
+        joinedload(Appointment.professional).joinedload(Professional.specialty),
+        joinedload(Appointment.availability),
     )
-    return appointments
+    if cpf:
+        digits = re.sub(r"\D", "", cpf)
+        formatted = f"{digits[:3]}.{digits[3:6]}.{digits[6:9]}-{digits[9:]}" if len(digits) == 11 else cpf
+        query = query.filter(Appointment.cpf == formatted)
+    if name:
+        query = query.filter(Appointment.patient_name.ilike(f"%{name}%"))
+
+    return query.order_by(Appointment.created_at.desc()).all()
 
 
 # ── Cancelar agendamento ───────────────────────────────────

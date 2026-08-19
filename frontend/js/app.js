@@ -157,10 +157,17 @@ $("btn-schedule").addEventListener("click", async () => {
 // ═══════════════════════════════════════════════════════════
 $("btn-search-cpf").addEventListener("click", async () => {
   const cpf = $("inp-search-cpf").value.trim();
-  if (!cpf) return;
+  const name = $("inp-search-patient").value.trim();
+  if (!cpf && !name) {
+    showAlert("appt-alert", "Informe o CPF ou o nome do paciente.", "error");
+    return;
+  }
   loading("appointments-list", "Buscando agendamentos...");
   try {
-    const list = await apiFetch(`/appointments/by-cpf?cpf=${encodeURIComponent(cpf)}`);
+    const params = new URLSearchParams();
+    if (cpf) params.set("cpf", cpf);
+    if (name) params.set("name", name);
+    const list = await apiFetch(`/appointments/search?${params.toString()}`);
     renderAppointments(list);
   } catch (e) {
     $("appointments-list").innerHTML = `<p class="empty" style="color:var(--danger)">${e.message}</p>`;
@@ -169,7 +176,7 @@ $("btn-search-cpf").addEventListener("click", async () => {
 
 function renderAppointments(list) {
   if (!list.length) {
-    $("appointments-list").innerHTML = `<p class="empty">Nenhum agendamento encontrado para este CPF.</p>`;
+    $("appointments-list").innerHTML = `<p class="empty">Nenhum agendamento encontrado.</p>`;
     return;
   }
   $("appointments-list").innerHTML = list.map(a => `
@@ -247,6 +254,7 @@ $("btn-search-name").addEventListener("click", async () => {
 
 $("inp-search-name").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-search-name").click(); });
 $("inp-search-cpf").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-search-cpf").click(); });
+$("inp-search-patient").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-search-cpf").click(); });
 
 // ── Init ──────────────────────────────────────────────────
 loadSpecialties();

@@ -88,7 +88,7 @@ clinica-saude/
 |---|---|---|
 | `GET` | `/appointments/availability/{prof_id}` | Horários disponíveis de um profissional |
 | `POST` | `/appointments/` | Cria novo agendamento |
-| `GET` | `/appointments/by-cpf?cpf=XXX` | Consulta agendamentos por CPF |
+| `GET` | `/appointments/search?cpf=XXX&name=YYY` | Consulta agendamentos por CPF e/ou nome do paciente |
 | `PATCH` | `/appointments/{id}/cancel` | Cancela um agendamento |
 
 ---
@@ -144,7 +144,7 @@ curl -X POST http://localhost:8000/appointments/ \
 - ✅ Selecionar especialidade e profissional
 - ✅ Visualizar datas/horários disponíveis
 - ✅ Preencher nome e CPF para agendar
-- ✅ Consultar agendamentos por CPF
+- ✅ Consultar agendamentos por CPF e/ou nome do paciente
 - ✅ Cancelar agendamento com liberação automática do horário
 - ✅ Armazenamento em banco PostgreSQL
 - ✅ API documentada automaticamente (Swagger/ReDoc)
