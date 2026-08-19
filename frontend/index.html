@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clínica Saúde — Agendamento - Projeto 4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────────── -->
+  <header>
+    <span class="logo">🏥</span>
+    <div>
+      <h1>Clínica Saúde</h1>
+      <p>Sistema de Agendamento Online</p>
+    </div>
+  </header>
+
+  <!-- ── Nav ─────────────────────────────────────────────── -->
+  <nav>
+    <button class="active" data-section="schedule">📅 Agendar Consulta</button>
+    <button data-section="appointments">🔍 Meus Agendamentos</button>
+    <button data-section="professionals">👨‍⚕️ Profissionais</button>
+  </nav>
+
+  <!-- ── Main ────────────────────────────────────────────── -->
+  <main>
+
+    <!-- SEÇÃO 1: AGENDAR ─────────────────────────────────── -->
+    <div id="section-schedule" class="section active">
+      <div class="card">
+        <h2>📅 Nova Consulta / Exame</h2>
+
+        <div class="form-group">
+          <label for="sel-specialty">Especialidade</label>
+          <select id="sel-specialty">
+            <option value="">-- Selecione --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="sel-professional">Profissional</label>
+          <select id="sel-professional" disabled style="opacity:0.6;cursor:not-allowed">
+            <option value="">-- Selecione a especialidade primeiro --</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Horários disponíveis -->
+      <div class="card" id="card-slots" style="display:block">
+        <h2>🕐 Horários Disponíveis</h2>
+        <div id="slots-container">
+          <p class="empty">Selecione uma especialidade e um profissional para ver os horários.</p>
+        </div>
+      </div>
+
+      <!-- Formulário de agendamento -->
+      <div class="card" id="schedule-form" style="display:none">
+        <h2>📝 Dados do Paciente</h2>
+
+        <div id="schedule-alert"></div>
+
+        <div class="form-group">
+          <label for="sel-date">Horário Selecionado</label>
+          <input type="text" id="sel-date" readonly
+            style="background:var(--bg);cursor:default;color:var(--secondary);font-weight:600" />
+        </div>
+
+        <div class="form-group">
+          <label for="inp-name">Nome Completo *</label>
+          <input type="text" id="inp-name" placeholder="Ex: João da Silva" />
+        </div>
+
+        <div class="form-group">
+          <label for="inp-cpf">CPF *</label>
+          <input type="text" id="inp-cpf" placeholder="000.000.000-00" maxlength="14" />
+        </div>
+
+        <button class="btn btn-primary" id="btn-schedule">✅ Confirmar Agendamento</button>
+      </div>
+
+      <div id="schedule-alert" style="margin-top:.5rem"></div>
+    </div>
+
+    <!-- SEÇÃO 2: MEUS AGENDAMENTOS ──────────────────────── -->
+    <div id="section-appointments" class="section">
+      <div class="card">
+        <h2>🔍 Consultar por CPF</h2>
+        <div id="appt-alert"></div>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <input type="text" id="inp-search-cpf" placeholder="000.000.000-00" maxlength="14"
+            style="flex:1;padding:.65rem 1rem;border:1.5px solid var(--border);border-radius:8px;font-size:.95rem" />
+          <button class="btn btn-primary" id="btn-search-cpf">Buscar</button>
+        </div>
+      </div>
+
+      <div id="appointments-list">
+        <p class="empty">Digite seu CPF para ver seus agendamentos.</p>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 3: PROFISSIONAIS ───────────────────────────── -->
+    <div id="section-professionals" class="section">
+      <div class="card">
+        <h2>👨‍⚕️ Nossa Equipe</h2>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <input type="text" id="inp-search-name" placeholder="Buscar por nome..."
+            style="flex:1;padding:.65rem 1rem;border:1.5px solid var(--border);border-radius:8px;font-size:.95rem" />
+          <button class="btn btn-primary" id="btn-search-name">Buscar</button>
+        </div>
+      </div>
+
+      <div id="professionals-list">
+        <p class="empty">Carregando profissionais...</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
