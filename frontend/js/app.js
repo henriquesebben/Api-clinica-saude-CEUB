@@ -45,6 +45,25 @@ document.querySelectorAll("nav button").forEach(btn => {
 // ═══════════════════════════════════════════════════════════
 // SEÇÃO 1 — AGENDAR
 // ═══════════════════════════════════════════════════════════
+
+function maskCPF(el) {
+  el.addEventListener("input", () => {
+    let digits = el.value.replace(/\D/g, "").slice(0, 11);
+    if (digits.length > 9) {
+      el.value = digits.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, "$1.$2.$3-$4");
+    } else if (digits.length > 6) {
+      el.value = digits.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3");
+    } else if (digits.length > 3) {
+      el.value = digits.replace(/(\d{3})(\d{1,3})/, "$1.$2");
+    } else {
+      el.value = digits;
+    }
+  });
+}
+
+maskCPF($("inp-cpf"));
+maskCPF($("inp-search-cpf"));
+
 let selectedSlotId = null;
 
 async function loadSpecialties() {

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 from typing import List, Optional
 from datetime import date
@@ -68,7 +69,7 @@ def search_appointments(
     name: Optional[str] = Query(None, description="Nome do paciente (busca parcial)"),
     db: Session = Depends(get_db),
 ):
-    """Consulta agendamentos por CPF e/ou nome do paciente."""
+    """Consulta agendamentos por CPF e/ou nome do paciente (busca independente: basta um dos dois casar)."""
     if not cpf and not name:
         raise HTTPException(status_code=400, detail="Informe o CPF ou o nome do paciente")
 
@@ -76,12 +77,16 @@ def search_appointments(
         joinedload(Appointment.professional).joinedload(Professional.specialty),
         joinedload(Appointment.availability),
     )
+
+    conditions = []
     if cpf:
         digits = re.sub(r"\D", "", cpf)
         formatted = f"{digits[:3]}.{digits[3:6]}.{digits[6:9]}-{digits[9:]}" if len(digits) == 11 else cpf
-        query = query.filter(Appointment.cpf == formatted)
+        conditions.append(Appointment.cpf == formatted)
     if name:
-        query = query.filter(Appointment.patient_name.ilike(f"%{name}%"))
+        conditions.append(Appointment.patient_name.ilike(f"%{name}%"))
+
+    query = query.filter(or_(*conditions))
 
     return query.order_by(Appointment.created_at.desc()).all()
 
